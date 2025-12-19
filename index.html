@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Rewind 2025 - Fer & Luu</title>
+    <!-- Carga de Librerías Externas -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @keyframes float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(10px, -15px); } }
+        @keyframes slide-up { from { transform: translateY(40px); opacity: 0; filter: blur(10px); } to { transform: translateY(0); opacity: 1; filter: blur(0); } }
+        @keyframes slide-down { from { transform: translateY(-40px); opacity: 0; filter: blur(10px); } to { transform: translateY(0); opacity: 1; filter: blur(0); } }
+        @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes bounce-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-slide-up { animation: slide-up 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+        .animate-slide-down { animation: slide-down 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+        .animate-spin-slow { animation: spin-slow 12s linear infinite; }
+        .animate-bounce-slow { animation: bounce-slow 4s ease-in-out infinite; }
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: #000; }
+        #root { height: 100%; width: 100%; }
+        video { object-fit: cover; width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const Icon = ({ name, className, fill = "none" }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+            return <i data-lucide={name} className={className} style={{ fill }}></i>;
+        };
+
+        const App = () => {
+            const [currentSlide, setCurrentSlide] = useState(0);
+            const [progress, setProgress] = useState(0);
+            const [direction, setDirection] = useState('next');
+            const [selectedQuizAnswer, setSelectedQuizAnswer] = useState(null);
+            const [score, setScore] = useState(0);
+            const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+            const videoRef = useRef(null);
+
+            const videoFile = "Epistola.mp4";
+            const videoDurationSeconds = 85; // 1:25
+
+            const stories = [
+                {
+                    id: 'intro',
+                    type: 'hero',
+                    title: "Nuestra Era 2025",
+                    subtitle: "Un año siendo nosotros",
+                    year: "Fer & Luu",
+                    color: "from-rose-500 via-purple-600 to-indigo-700",
+                    content: "De un equipo de la materia de Frida a ser mi persona favorita. Aquí nuestro año.",
+                    icon: "heart"
+                },
+                {
+                    id: 'volume',
+                    type: 'data',
+                    title: "Hablamos... un poco",
+                    value: "25,642",
+                    label: "Mensajes compartidos",
+                    caption: "Cada uno de estos mensajes es una razón más por la que te amo.",
+                    color: "from-blue-600 to-indigo-700",
+                    icon: "message-circle"
+                },
+                {
+                    id: 'user-stats',
+                    type: 'comparison',
+                    title: "Estilos de Chat",
+                    profiles: [
+                        {
+                            name: "Fer 💗",
+                            color: "rose",
+                            stats: [
+                                { icon: "type", label: "Palabras", value: "301,105" },
+                                { icon: "smile", label: "Emojis", value: "💗 🤟🏼 🫵🏼" },
+                                { icon: "zap", label: "Iniciador", value: "85% de veces" },
+                                { icon: "music", label: "Taylor Lore", value: "Master Level" },
+                                { icon: "award", label: "Certificación", value: "Sobreviviente" },
+                                { icon: "clock", label: "Sueño", value: "3 hrs/noche" },
+                                { icon: "heart", label: "Reacciones", value: "💗 Master" },
+                                { icon: "star", label: "Mood", value: "Drama Swiftie" }
+                            ]
+                        },
+                        {
+                            name: "Luu",
+                            color: "cyan",
+                            stats: [
+                                { icon: "type", label: "Palabras", value: "177,111" },
+                                { icon: "smile", label: "Emojis", value: "💗 ✨ 🙌" },
+                                { icon: "mic", label: "Podcast", value: "Auditera Serial" },
+                                { icon: "battery", label: "Batería", value: "Viviendo al 1%" },
+                                { icon: "moon", label: "Racha", value: "Activa a las 2 AM" },
+                                { icon: "zap", label: "Stickers", value: "Legendario" },
+                                { icon: "fast-forward", label: "Respuesta", value: "Flash" },
+                                { icon: "laugh", label: "Mood", value: "Comedia Caótica" }
+                            ]
+                        }
+                    ],
+                    color: "from-slate-900 via-purple-900 to-black",
+                    icon: "user"
+                },
+                {
+                    id: 'peak-day',
+                    type: 'data',
+                    title: "El Día Dorado",
+                    value: "13 de Enero",
+                    label: "842 mensajes en 24h",
+                    caption: "Ese día no soltamos el teléfono. Entre Taylor y chismes, batimos nuestro récord.",
+                    color: "from-yellow-400 via-orange-500 to-red-600",
+                    icon: "calendar"
+                },
+                {
+                    id: 'quiz-1',
+                    type: 'quiz',
+                    question: "¿A qué hora empiezan las crisis?",
+                    options: ["9:00 PM", "12:45 AM", "3:00 PM"],
+                    correct: 1,
+                    caption: "Exacto. A esa hora el mundo duerme pero nosotros planeamos el futuro.",
+                    color: "from-slate-900 to-indigo-950",
+                    icon: "moon"
+                },
+                {
+                    id: 'stickers',
+                    type: 'data',
+                    title: "Sticker Master",
+                    value: "1,200+",
+                    label: "Guerra de Stickers",
+                    caption: "Luu, tus stickers de perritos y memes de Taylor son mi religión.",
+                    color: "from-emerald-500 to-teal-600",
+                    icon: "zap"
+                },
+                {
+                    id: 'dictionary',
+                    type: 'list',
+                    title: "Nuestro Diccionario",
+                    items: [
+                        { label: "El comodín", value: "\"Pq / Ps\"" },
+                        { label: "El grito", value: "\"JAJAJA\"" },
+                        { label: "La muletilla", value: "\"Osea / Esque\"" },
+                        { label: "El saludo", value: "\"Good morniiing\"" }
+                    ],
+                    color: "from-violet-600 to-fuchsia-600",
+                    icon: "quote"
+                },
+                {
+                    id: 'audio',
+                    type: 'data',
+                    title: "Tu voz en mi oído",
+                    value: "254",
+                    label: "Minutos de audios",
+                    caption: "Escuchar tus audios es como tener un podcast privado de la persona más linda.",
+                    color: "from-orange-500 via-orange-600 to-red-500",
+                    icon: "mic"
+                },
+                {
+                    id: 'images-shared',
+                    type: 'data',
+                    title: "Galería de Amor",
+                    value: "842",
+                    label: "Fotos compartidas",
+                    caption: "Nuestra galería es un museo de chismes, tareas y momentos hermosos.",
+                    color: "from-pink-400 to-rose-500",
+                    icon: "image"
+                },
+                {
+                    id: 'quiz-viboreo',
+                    type: 'quiz',
+                    question: "¿A quién viboreamos más este año?",
+                    options: ["A un ex tóxico", "A profes random", "A medio mundo (sin piedad)"],
+                    correct: 2,
+                    caption: "Porque si no viboreamos juntos, ¿realmente somos nosotros? Nuestra complicidad es otro nivel.",
+                    color: "from-emerald-900 to-green-950",
+                    icon: "eye"
+                },
+                {
+                    id: 'origin-story',
+                    type: 'special',
+                    title: "El Origen del Lore",
+                    value: "Materia de Frida",
+                    label: "Nuestro Primer Equipo",
+                    caption: "Quién diría que un equipo de la materia de Frida terminaría siendo el comienzo de nuestra historia de amor.",
+                    color: "from-indigo-600 to-blue-900",
+                    icon: "book-open"
+                },
+                {
+                    id: 'pre-video',
+                    type: 'hero',
+                    title: "Espera...",
+                    subtitle: "Tienes un mensaje",
+                    content: "Y ahora te ha llegado un mensaje de Luu. Abre bien los ojos.",
+                    year: "Mensaje Entrante",
+                    color: "from-black via-zinc-900 to-black",
+                    icon: "message-square-heart"
+                },
+                {
+                    id: 'video-moment',
+                    type: 'video',
+                    title: "Un mensaje para ti",
+                    color: "from-black to-zinc-900",
+                    src: videoFile
+                },
+                {
+                    id: 'summary-card',
+                    type: 'summary',
+                    title: "2025: Love Era",
+                    subtitle: "Fer & Luu",
+                    color: "from-rose-600 via-pink-600 to-indigo-900",
+                    stats: [
+                        { label: "Mensajes", value: "25.6k" },
+                        { label: "Stickers", value: "1.2k" },
+                        { label: "Fotos", value: "842" },
+                        { label: "Veredicto", value: "Novios 💗" }
+                    ]
+                }
+            ];
+
+            useEffect(() => {
+                const isQuizPending = stories[currentSlide].type === 'quiz' && selectedQuizAnswer === null;
+                const isVideoOnSlide = stories[currentSlide].type === 'video';
+                
+                if (isQuizPending || (isVideoOnSlide && !isVideoPlaying)) return;
+
+                const timer = setInterval(() => {
+                    setProgress((prev) => {
+                        if (prev >= 100) {
+                            if (currentSlide < stories.length - 1) {
+                                handleNextSlide();
+                                return 0;
+                            }
+                            return 100;
+                        }
+                        
+                        if (isVideoOnSlide && isVideoPlaying) {
+                            return prev + (40 / (videoDurationSeconds * 1000)) * 100;
+                        }
+                        
+                        return prev + 0.6;
+                    });
+                }, 40);
+                return () => clearInterval(timer);
+            }, [currentSlide, stories.length, selectedQuizAnswer, isVideoPlaying]);
+
+            const handleNextSlide = (e) => {
+                if (e) e.stopPropagation();
+                setDirection('next');
+                setCurrentSlide((prev) => Math.min(prev + 1, stories.length - 1));
+                setProgress(0);
+                setSelectedQuizAnswer(null);
+                setIsVideoPlaying(false);
+            };
+
+            const handlePrevSlide = (e) => {
+                if (e) e.stopPropagation();
+                setDirection('prev');
+                setCurrentSlide((prev) => Math.max(prev - 1, 0));
+                setProgress(0);
+                setSelectedQuizAnswer(null);
+                setIsVideoPlaying(false);
+            };
+
+            const handleQuizChoice = (e, index) => {
+                e.stopPropagation();
+                if (selectedQuizAnswer !== null) return;
+                setSelectedQuizAnswer(index);
+                if (index === stories[currentSlide].correct) {
+                    setScore(s => s + 1);
+                }
+            };
+
+            const startVideo = (e) => {
+                if (e) e.stopPropagation();
+                setIsVideoPlaying(true);
+            };
+
+            const current = stories[currentSlide];
+
+            return (
+                <div className="relative w-full h-full overflow-hidden bg-black flex items-center justify-center">
+                    <div className={`absolute inset-0 bg-gradient-to-br ${current.color} opacity-100 transition-all duration-1000`}></div>
+                    
+                    {/* Barras de Progreso */}
+                    <div className="absolute top-8 left-0 right-0 px-6 flex gap-1.5 z-[100]">
+                        {stories.map((_, idx) => (
+                            <div key={idx} className="h-1 flex-1 bg-white/20 rounded-full overflow-hidden">
+                                <div className="h-full bg-white transition-all duration-150 ease-linear" style={{ width: idx === currentSlide ? `${progress}%` : idx < currentSlide ? '100%' : '0%' }}></div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Navegación Lateral */}
+                    <div className="absolute inset-0 flex z-[50] pointer-events-none">
+                        <div className="w-[20%] h-full cursor-pointer pointer-events-auto" onClick={handlePrevSlide}></div>
+                        <div className="w-[60%] h-full"></div>
+                        <div className="w-[20%] h-full cursor-pointer pointer-events-auto" onClick={handleNextSlide}></div>
+                    </div>
+
+                    {/* Contenido Principal */}
+                    <div key={currentSlide} className={`relative h-full w-full flex flex-col items-center justify-center z-10 pointer-events-none ${direction === 'next' ? 'animate-slide-up' : 'animate-slide-down'}`}>
+                        <div className="w-full h-full flex flex-col items-center justify-center">
+                            {current.type === 'hero' && (
+                                <div className="text-center px-6">
+                                    <div className="mb-8 flex justify-center animate-bounce-slow"><Icon name={current.icon} className="w-16 h-16 text-white" fill={current.icon === 'heart' ? 'white' : 'none'} /></div>
+                                    <h1 className="text-4xl font-black tracking-tighter mb-4 leading-tight uppercase italic text-white drop-shadow-xl">{current.title}</h1>
+                                    <p className="text-xl font-bold text-white opacity-90 mb-8 tracking-wide">{current.subtitle}</p>
+                                    <div className="inline-block px-10 py-3 bg-white text-rose-600 rounded-full font-black text-sm uppercase tracking-widest shadow-lg">{current.year}</div>
+                                    <p className="mt-10 text-lg font-medium text-white opacity-90 leading-relaxed italic max-w-[300px] mx-auto">{current.content}</p>
+                                </div>
+                            )}
+                            {current.type === 'comparison' && (
+                                <div className="w-full px-4 flex flex-col items-center scale-90 md:scale-95">
+                                    <h2 className="text-2xl font-black text-white mb-3 uppercase italic tracking-tighter">{current.title}</h2>
+                                    <div className="w-full space-y-1.5">
+                                        {current.profiles.map((profile, idx) => (
+                                            <div key={idx} className={`relative bg-black/40 backdrop-blur-md p-3 px-4 rounded-[1.5rem] border-l-4 ${profile.color === 'rose' ? 'border-rose-500' : 'border-cyan-400'} border-white/10 shadow-lg`}>
+                                                <div className="relative z-10">
+                                                    <div className="flex items-center justify-between mb-1">
+                                                        <h3 className={`text-lg font-black ${profile.color === 'rose' ? 'text-rose-300' : 'text-cyan-300'} italic uppercase`}>{profile.name}</h3>
+                                                    </div>
+                                                    <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+                                                        {profile.stats.map((stat, sIdx) => (
+                                                            <div key={sIdx} className="flex items-center gap-1.5 bg-white/5 p-1 rounded-xl border border-white/5">
+                                                                <span className={`p-1 rounded-md ${profile.color === 'rose' ? 'bg-rose-500/30 text-rose-100' : 'bg-cyan-500/30 text-cyan-100'}`}><Icon name={stat.icon} className="w-2.5 h-2.5" /></span>
+                                                                <div className="flex flex-col"><span className={`text-[5.5px] font-black uppercase ${profile.color === 'rose' ? 'text-rose-200/50' : 'text-cyan-200/50'}`}>{stat.label}</span><span className="text-[8px] font-bold text-white leading-none truncate">{stat.value}</span></div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                            {current.type === 'quiz' && (
+                                <div className="w-full text-left px-8 pointer-events-auto">
+                                    <h2 className="text-3xl font-black text-white mb-8 leading-tight">{current.question}</h2>
+                                    <div className="space-y-3">
+                                        {current.options.map((option, i) => {
+                                            const isSelected = selectedQuizAnswer === i;
+                                            const isCorrect = i === current.correct;
+                                            let style = "bg-white/10 border-white/20 text-white";
+                                            if (selectedQuizAnswer !== null) {
+                                                if (isCorrect) style = "bg-green-500/50 border-green-300 text-white";
+                                                else if (isSelected) style = "bg-red-500/50 border-red-300 text-white";
+                                                else style = "bg-white/5 opacity-40 text-white/60";
+                                            }
+                                            return (
+                                                <button key={i} onClick={(e) => handleQuizChoice(e, i)} className={`w-full p-4 rounded-2xl border-2 text-left text-lg font-bold transition-all transform active:scale-95 flex items-center justify-between ${style}`}>
+                                                    <span>{option}</span>
+                                                    {selectedQuizAnswer !== null && isCorrect && <Icon name="check-circle-2" className="w-5 h-5 text-green-300" />}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    {selectedQuizAnswer !== null && (
+                                        <div className="mt-6 animate-slide-up bg-white/10 p-4 rounded-2xl border border-white/20"><p className="text-base italic text-white/90">"{current.caption}"</p></div>
+                                    )}
+                                </div>
+                            )}
+                            {current.type === 'list' && (
+                                <div className="w-full px-8 text-center">
+                                    <h2 className="text-3xl font-black text-white mb-8 uppercase italic tracking-tighter">Nuestro Diccionario</h2>
+                                    <div className="space-y-4">
+                                        {current.items.map((item, i) => (
+                                            <div key={i} className="p-4 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/10 animate-slide-up text-left" style={{ animationDelay: `${i * 150}ms` }}>
+                                                <p className="text-[10px] font-black text-white uppercase opacity-60 mb-0.5">{item.label}</p>
+                                                <p className="text-lg font-black italic text-white leading-tight">"{item.value}"</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                            {(current.type === 'data' || current.type === 'special') && (
+                                <div className="w-full px-8 text-center text-white">
+                                    <div className="mb-8 flex justify-center animate-bounce-slow"><Icon name={current.icon} className="w-12 h-12 text-white" /></div>
+                                    <h2 className="text-2xl font-black mb-6 opacity-80 uppercase italic leading-tight">{current.title}</h2>
+                                    <div className="mb-10">
+                                        <div className="text-6xl font-black tracking-tighter mb-2 tabular-nums drop-shadow-2xl">{current.value}</div>
+                                        <div className="text-[10px] font-black uppercase tracking-[0.4em] opacity-60">{current.label}</div>
+                                    </div>
+                                    <div className="p-6 bg-black/30 backdrop-blur-3xl rounded-[2rem] border border-white/10 shadow-2xl"><p className="text-lg leading-relaxed font-medium italic text-white">"{current.caption}"</p></div>
+                                </div>
+                            )}
+                            {current.type === 'video' && (
+                                <div className="absolute inset-0 w-full h-full bg-black flex items-center justify-center pointer-events-auto">
+                                    {!isVideoPlaying ? (
+                                        <div 
+                                            className="absolute inset-0 z-[60] flex flex-col items-center justify-center bg-black/90 backdrop-blur-xl cursor-pointer"
+                                            onClick={startVideo}
+                                        >
+                                            <div className="w-24 h-24 bg-rose-500 rounded-full flex items-center justify-center border-4 border-white/30 animate-bounce shadow-[0_0_40px_rgba(244,63,94,0.6)]">
+                                                <Icon name="play" className="w-12 h-12 text-white ml-2" fill="white" />
+                                            </div>
+                                            <p className="mt-8 text-white font-black uppercase tracking-[0.3em] text-sm text-center px-12 leading-relaxed text-white">Toca para reproducir tu mensaje con sonido 💗</p>
+                                        </div>
+                                    ) : (
+                                        <video 
+                                            ref={videoRef}
+                                            src={current.src}
+                                            autoPlay
+                                            playsInline
+                                            controls
+                                            onEnded={handleNextSlide}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    )}
+                                    <div className="absolute inset-0 bg-transparent z-[10]" onClick={handleNextSlide}></div>
+                                    
+                                    {!isVideoPlaying && (
+                                        <div className="absolute bottom-20 left-0 right-0 p-8 bg-gradient-to-t from-black/90 to-transparent z-[20] text-white text-center">
+                                            <h3 className="text-xl font-black mb-1 italic text-white uppercase tracking-tighter">Un mensaje para ti</h3>
+                                            <p className="opacity-80 font-medium text-xs text-white/90">Escúchalo bien 💗</p>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                            {current.type === 'summary' && (
+                                <div className="w-full px-6 pointer-events-auto scale-95 md:scale-100">
+                                    <div className="bg-white/10 backdrop-blur-3xl rounded-[2.5rem] p-8 border border-white/20 shadow-2xl relative overflow-hidden text-white">
+                                        <div className="flex items-center gap-4 mb-6">
+                                            <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center rotate-3"><Icon name="heart" className="text-rose-600 w-6 h-6" fill="#e11d48" /></div>
+                                            <div><h2 className="text-xl font-black text-white tracking-tighter italic">{current.title}</h2><p className="text-rose-300 font-bold uppercase text-[8px] tracking-[0.2em]">{current.subtitle}</p></div>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-4 mb-6 text-white">
+                                            {current.stats.map((stat, i) => (
+                                                <div key={i} className="flex flex-col"><span className="text-[8px] font-black text-white uppercase opacity-60 mb-0.5">{stat.label}</span><span className="text-lg font-black tracking-tight text-white">{stat.value}</span></div>
+                                            ))}
+                                        </div>
+                                        <div className="pt-6 border-t border-white/10">
+                                            <p className="text-[9px] font-bold text-white opacity-80 mb-2 tracking-widest uppercase">Un mensaje para ti:</p>
+                                            <p className="text-xl font-black italic text-rose-100 leading-tight text-white">"Este no es un rewind. Es un gracias. Te amo, mi amorcito."</p>
+                                        </div>
+                                        <div className="mt-8 flex justify-center"><div className="px-5 py-1.5 bg-white text-black rounded-full text-[8px] font-black uppercase tracking-widest flex items-center gap-2 shadow-xl hover:scale-105 transition-transform"><Icon name="camera" className="w-3 h-3 text-black" fill="black" />Captura ✨</div></div>
+                                    </div>
+                                    <p className="mt-6 text-center text-[9px] font-bold text-white opacity-40 tracking-[0.3em] uppercase">Por muchos años más juntos 💗</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
